@@ -5,6 +5,7 @@ export interface MissionEvent {
   task_name: string;
   status: "pending" | "in_progress" | "completed" | "failed";
   content: string | null;
+  chunk: string | null;
   timestamp: string;
 }
 

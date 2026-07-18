@@ -3,9 +3,10 @@
 from __future__ import annotations
 from abc import ABC, abstractmethod
 from datetime import datetime
+from typing import Callable, Awaitable
 
 from app.core.context import AgentOutput, MissionContext
-from app.core.llm import LLMProvider
+from app.core.llm import LLMProvider, StreamCallback
 
 
 class BaseAgent(ABC):
@@ -32,11 +33,13 @@ class BaseAgent(ABC):
     @abstractmethod
     def task_description(self) -> str: ...
 
-    async def execute(self, context: MissionContext) -> AgentOutput:
-        """Run the agent and produce output."""
+    async def execute(
+        self, context: MissionContext, on_chunk: StreamCallback = None
+    ) -> AgentOutput:
+        """Run the agent and produce output. Streams chunks via on_chunk if provided."""
         system = self.system_prompt()
         user = self.build_user_prompt(context)
-        content = await self.llm.generate(system, user)
+        content = await self.llm.generate(system, user, on_chunk=on_chunk)
         output = AgentOutput(
             agent_name=self.name,
             task_name=self.task_name,

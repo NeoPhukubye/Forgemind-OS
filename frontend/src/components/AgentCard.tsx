@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 
 interface AgentCardProps {
   name: string;
@@ -8,10 +8,29 @@ interface AgentCardProps {
   taskName: string;
   status: string;
   content: string | null;
+  streamingContent: string | null;
 }
 
-export function AgentCard({ name, icon, taskName, status, content }: AgentCardProps) {
+export function AgentCard({ name, icon, taskName, status, content, streamingContent }: AgentCardProps) {
   const [expanded, setExpanded] = useState(false);
+  const contentRef = useRef<HTMLDivElement>(null);
+
+  // Auto-expand when streaming starts
+  useEffect(() => {
+    if (status === "in_progress" && streamingContent) {
+      setExpanded(true);
+    }
+  }, [status, streamingContent]);
+
+  // Auto-scroll streaming content
+  useEffect(() => {
+    if (contentRef.current && streamingContent) {
+      contentRef.current.scrollTop = contentRef.current.scrollHeight;
+    }
+  }, [streamingContent]);
+
+  const displayContent = status === "in_progress" ? streamingContent : content;
+  const hasContent = !!displayContent;
 
   return (
     <div className="relative pl-14">
@@ -48,9 +67,13 @@ export function AgentCard({ name, icon, taskName, status, content }: AgentCardPr
             ? "bg-zinc-900/80 border-zinc-700 hover:border-zinc-600 cursor-pointer"
             : status === "in_progress"
             ? "bg-zinc-900/80 border-indigo-500/50 shadow-lg shadow-indigo-500/5"
+            : status === "failed"
+            ? "bg-zinc-900/80 border-red-500/50"
             : "bg-zinc-900/40 border-zinc-800 opacity-50"
         }`}
-        onClick={() => content && setExpanded(!expanded)}
+        onClick={() => {
+          if (hasContent) setExpanded(!expanded);
+        }}
       >
         <div className="px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -61,10 +84,15 @@ export function AgentCard({ name, icon, taskName, status, content }: AgentCardPr
             </div>
           </div>
           <div className="flex items-center gap-2">
-            {status === "in_progress" && (
-              <span className="text-xs text-indigo-400 font-medium animate-pulse">Working...</span>
+            {status === "in_progress" && !streamingContent && (
+              <span className="text-xs text-indigo-400 font-medium animate-pulse">Thinking...</span>
             )}
-            {status === "completed" && content && (
+            {status === "in_progress" && streamingContent && (
+              <span className="text-xs text-indigo-400 font-medium">
+                <span className="animate-pulse">Streaming</span>
+              </span>
+            )}
+            {hasContent && (
               <svg
                 className={`w-4 h-4 text-zinc-500 transition-transform ${expanded ? "rotate-180" : ""}`}
                 fill="none"
@@ -78,10 +106,16 @@ export function AgentCard({ name, icon, taskName, status, content }: AgentCardPr
         </div>
 
         {/* Expanded content */}
-        {expanded && content && (
+        {expanded && hasContent && (
           <div className="px-4 pb-4 border-t border-zinc-800">
-            <div className="mt-3 prose prose-invert prose-sm max-w-none text-zinc-300 whitespace-pre-wrap text-xs font-mono leading-relaxed overflow-x-auto">
-              {content}
+            <div
+              ref={contentRef}
+              className="mt-3 max-h-[400px] overflow-y-auto prose prose-invert prose-sm max-w-none text-zinc-300 whitespace-pre-wrap text-xs font-mono leading-relaxed overflow-x-auto"
+            >
+              {displayContent}
+              {status === "in_progress" && (
+                <span className="inline-block w-2 h-4 bg-indigo-400 animate-pulse ml-0.5" />
+              )}
             </div>
           </div>
         )}

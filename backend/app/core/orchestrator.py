@@ -30,6 +30,7 @@ class MissionEvent(BaseModel):
     task_name: str
     status: TaskStatus
     content: str | None = None
+    chunk: str | None = None  # For streaming partial updates
     timestamp: str
 
     class Config:
@@ -96,8 +97,22 @@ async def run_mission(mission_id: str) -> None:
         await queue.put(event)
 
         try:
-            output = await agent.execute(context)
-            # Emit "completed" event with content
+            # Stream callback pushes chunk events to the queue
+            async def on_chunk(chunk_text: str, _agent=agent) -> None:
+                chunk_event = MissionEvent(
+                    mission_id=mission_id,
+                    agent_name=_agent.name,
+                    agent_icon=_agent.icon,
+                    task_name=_agent.task_name,
+                    status=TaskStatus.IN_PROGRESS,
+                    chunk=chunk_text,
+                    timestamp=datetime.utcnow().isoformat(),
+                )
+                await queue.put(chunk_event)
+
+            output = await agent.execute(context, on_chunk=on_chunk)
+
+            # Emit "completed" event with full content
             event = MissionEvent(
                 mission_id=mission_id,
                 agent_name=agent.name,

@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import { MissionEvent, AGENTS } from "@/lib/types";
 import { AgentCard } from "./AgentCard";
 
@@ -9,15 +10,37 @@ interface MissionTimelineProps {
 }
 
 export function MissionTimeline({ events, completed }: MissionTimelineProps) {
-  const agentStates = AGENTS.map((agent) => {
-    const agentEvents = events.filter((e) => e.agent_name === agent.name);
-    const lastEvent = agentEvents[agentEvents.length - 1];
-    return {
-      ...agent,
-      status: lastEvent?.status || "pending",
-      content: lastEvent?.content || null,
-    };
-  });
+  const agentStates = useMemo(() => {
+    return AGENTS.map((agent) => {
+      const agentEvents = events.filter((e) => e.agent_name === agent.name);
+
+      // Determine status from the last status-bearing event
+      const statusEvents = agentEvents.filter((e) => !e.chunk || e.status !== "in_progress" || e.content);
+      const lastStatusEvent = statusEvents[statusEvents.length - 1];
+      const status = lastStatusEvent?.status || "pending";
+
+      // Get final content from completed event
+      const completedEvent = agentEvents.find((e) => e.status === "completed" && e.content);
+      const finalContent = completedEvent?.content || null;
+
+      // Accumulate streaming chunks for in-progress agents
+      let streamingContent = "";
+      if (status === "in_progress") {
+        for (const e of agentEvents) {
+          if (e.chunk) {
+            streamingContent += e.chunk;
+          }
+        }
+      }
+
+      return {
+        ...agent,
+        status,
+        content: finalContent,
+        streamingContent: streamingContent || null,
+      };
+    });
+  }, [events]);
 
   const completedCount = agentStates.filter((a) => a.status === "completed").length;
   const progress = (completedCount / AGENTS.length) * 100;
@@ -56,6 +79,7 @@ export function MissionTimeline({ events, completed }: MissionTimelineProps) {
               taskName={agent.task_name}
               status={agent.status}
               content={agent.content}
+              streamingContent={agent.streamingContent}
             />
           ))}
         </div>

@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { useMissionStream } from "@/lib/useMissionStream";
 import { MissionTimeline } from "@/components/MissionTimeline";
+import { AgentGraph } from "@/components/AgentGraph";
 
 function MissionContent() {
   const searchParams = useSearchParams();
@@ -45,6 +46,9 @@ function MissionContent() {
           <span className="text-xs text-zinc-600 font-mono">{missionId}</span>
         </div>
       </div>
+
+      {/* Collaboration Graph */}
+      <AgentGraph events={events} />
 
       {/* Timeline */}
       <MissionTimeline events={events} completed={completed} />

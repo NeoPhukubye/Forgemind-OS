@@ -1,92 +1,91 @@
 # ForgeMind OS
+### The AI Operating System that turns one prompt into a complete product.
 
-## The AI Operating System that turns one prompt into a complete product.
+[![OpenAI Build Week](https://img.shields.io/badge/OpenAI-Build%20Week-blue?logo=openai)](https://openai.com/blog/build-week)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-**For Winning OpenAI Build Week**
+ForgeMind OS is a conceptual entry for the **OpenAI Build Week**, designed to make judges say: *"I haven't seen this before."*
 
-ForgeMind OS is designed to revolutionize product development. Instead of interacting with isolated AI tools, users give ForgeMind OS a single mission, and it orchestrates an entire team of specialized AI agents to bring that vision to life, from conception to deployment.
+It's not another AI wrapper or a simple coding assistant. It's a fully autonomous AI-powered operating system that orchestrates a team of specialized agents to turn a single mission brief into a complete, deployed product.
 
-## The Core Idea: One Prompt, Complete Product
-
-Imagine this: you have an idea for a new product, but you lack the time, resources, or technical expertise to build it. ForgeMind OS fills this gap. You provide a mission like:
-
-"Build me an Airbnb for photographers."
-
-ForgeMind OS then activates a collaborative network of AI agents, each playing a crucial role in the development process. These agents work together, sharing context and building upon each other's outputs, unlike typical isolated AI chatbots.
-
-## The Agent Team
-
-ForgeMind OS deploys a dynamic team of AI agents, each with a distinct specialization:
-
-*   **🧠 CEO Agent:** Defines the vision and success metrics for the project.
-*   **🔍 Research Agent:** Analyzes competitors, identifies market gaps, and understands user needs.
-*   **📋 Product Manager:** Translates the vision into detailed requirements and user stories.
-*   **🎨 UX Designer:** Creates wireframes, user flows, and makes critical design decisions.
-*   **🏗️ System Architect:** Designs the technical architecture and infrastructure.
-*   **💻 Software Engineer:** Generates production-ready code across the stack.
-*   **🧪 QA Engineer:** Develops tests, identifies bugs, and ensures quality.
-*   **🚀 DevOps Engineer:** Prepares the project for seamless deployment.
-*   **📄 Technical Writer:** Produces comprehensive documentation for the project.
-*   **📈 Growth Agent:** Drafts a strategic launch and marketing plan.
+---
 
 ## The "Wow" Moment
 
-Experience the magic in real-time. You open the ForgeMind OS app, type your mission, and watch as a dynamic mission timeline unfolds:
+Imagine opening a sleek, modern interface. You type a single command:
 
+> "Build a mental health app for university students."
+
+Instantly, a mission timeline appears, streaming live updates as an entire team of AI agents collaborates in real-time:
+
+```plaintext
+▶ MISSION: Build a mental health app for university students.
+
+[STATUS: IN PROGRESS]
+
+✅  Market Research        (Completed by Research Agent)
+✅  User Personas         (Completed by Research Agent)
+✅  Product Requirements  (Completed by Product Manager)
+✅  UI Wireframes         (Completed by UX Designer)
+⏳  API Design            (In Progress by System Architect...)
+   React Frontend
+   Backend
+   Tests
+   Documentation
+   Deployment Plan
 ```
-Mission Started
 
-✓ Market Research
-✓ User Personas
-✓ Product Requirements
-✓ UI Wireframes
-✓ Database Design
-✓ API Design
-✓ React Frontend
-✓ Backend
-✓ Tests
-✓ Documentation
-✓ Deployment Plan
-```
+By the end, you don't just have a wall of text. you have a **complete project package**, including source code, documentation, and deployment plans, ready to go.
 
-Each task streams live, showcasing the agents' collaboration. By the end, you don't just get text; you receive a complete, ready-to-launch project package.
+---
 
-## Features that Stand Out
+## How It Works: The Agent Team
 
-*   **Real-time Agent Collaboration Graph:** Visualize how agents interact and contribute.
-*   **Shared Long-term Project Memory:** Agents remember past decisions and project context.
-*   **Automatic Task Delegation:** Intelligent assignment of tasks between agents.
-*   **Interactive Approval Points:** Guide decisions and provide feedback at key stages.
-*   **One-click Export:** Easily download code, documentation, and project plans.
-*   **Voice-driven Mission Control:** Command ForgeMind OS naturally.
-*   **Natural-language Editing:** "Replace PostgreSQL with Supabase everywhere."
+ForgeMind OS activates a collaborative network of AI agents, each an expert in its domain. They share context, memory, and build upon each other's work in a persistent, shared environment.
 
-## Tech Stack
+| Agent Role | Icon | Responsibilities |
+| :--- | :---: | :--- |
+| **CEO** | 🧠 | Defines the vision, strategy, and success metrics. |
+| **Researcher** | 🔍 | Analyzes competitors, market gaps, and user needs. |
+| **Product Manager**| 📋 | Creates detailed requirements and user stories. |
+| **UX Designer** | 🎨 | Designs wireframes, user flows, and the visual identity. |
+| **System Architect**| 🏗️ | Designs the technical architecture and infrastructure. |
+| **Software Engineer**| 💻 | Generates production-ready, idiomatic code. |
+| **QA Engineer** | 🧪 | Creates tests, finds bugs, and ensures quality. |
+| **DevOps Engineer**| 🚀 | Prepares the project for seamless deployment. |
+| **Tech Writer** | 📄 | Produces clear, comprehensive documentation. |
+| **Growth Agent** | 📈 | Drafts a strategic launch and marketing plan. |
 
-*   **Frontend:** Next.js, React, TypeScript, Tailwind CSS
-*   **Backend:** Python + FastAPI
-*   **AI:** OpenAI Responses API with tool calling
-*   **Realtime:** WebSockets
-*   **Database:** Supabase (Postgres)
-*   **Authentication:** Clerk or Supabase Auth
-*   **Deployment:** Vercel + Railway/Fly.io
+---
 
-## Winning Principles for OpenAI Build Week
+## Standout Features
 
-Our focus is on delivering an exceptional experience:
+*   **🌐 Real-time Collaboration Graph:** A stunning visualization of agents working and sharing information.
+*   **💾 Shared Long-Term Memory:** Agents retain context, ensuring coherent and consistent outputs.
+*   **🤝 Interactive Approval Points:** Guide the mission at critical junctures, making the user the ultimate director.
+*   **🚀 One-Click Export:** Download the entire project—code, docs, and plans—in a single package.
+*   **🎙️ Voice-Driven Mission Control:** Command the entire operation using natural language.
+*   **✍️ Natural Language Editing:** Make sweeping changes with simple commands like *"replace PostgreSQL with Supabase everywhere."*
 
-*   A polished, fast, visually impressive application.
-*   A genuinely useful and innovative multi-agent workflow.
-*   Excellent and idiomatic use of OpenAI models and tool-calling capabilities.
-*   A memorable demo that tells a clear, compelling story in under three minutes.
+---
 
-## Our Proposal
+## Core Technology Stack
 
-For this hackathon, we are approaching development like a startup, aiming for a high-quality deliverable:
+- **Frontend:** Next.js, React, TypeScript, Tailwind CSS
+- **Backend:** Python, FastAPI
+- **AI:** OpenAI API (Tool Calling, Assistants API)
+- **Real-time:** WebSockets
+- **Database:** Supabase (Postgres)
+- **Deployment:** Vercel & Railway/Fly.io
 
-*   A polished web application.
-*   A GitHub repository with clean architecture.
-*   A compelling landing page.
-*   A short, impactful demo video.
-*   Comprehensive documentation.
-*   A presentation-quality submission.
+---
+
+## Our Hackathon Goal
+
+We're building this like a startup, not a prototype. Our submission will be a polished, cohesive experience designed to deliver a memorable, 3-minute demo that tells a clear story.
+
+**We will produce:**
+- A polished, visually impressive web application.
+- A clean, well-architected GitHub repository.
+- A compelling landing page and presentation.
+- A short, high-impact demo video.

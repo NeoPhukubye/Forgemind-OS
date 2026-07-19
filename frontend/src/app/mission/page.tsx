@@ -9,6 +9,7 @@ import { ArrowLeft, Zap } from "lucide-react";
 import Link from "next/link";
 import { MissionEvent } from "@/lib/types";
 import { runMissionLocally } from "@/lib/missionEngine";
+import { createMission, getMissionWebSocketUrl } from "@/lib/api";
 
 function MissionContent() {
   const searchParams = useSearchParams();
@@ -21,12 +22,44 @@ function MissionContent() {
     if (started.current) return;
     started.current = true;
 
+    // Try connecting to real backend first, fall back to local simulation
+    startMission(prompt);
+  }, [prompt]);
+
+  async function startMission(missionPrompt: string) {
+    try {
+      const mission = await createMission(missionPrompt);
+      // Connected to backend - use WebSocket
+      const url = getMissionWebSocketUrl(mission.id);
+      const ws = new WebSocket(url);
+
+      ws.onmessage = (e) => {
+        const data = JSON.parse(e.data);
+        if (data.type === "mission_complete") {
+          setCompleted(true);
+          return;
+        }
+        setEvents((prev) => [...prev, data as MissionEvent]);
+      };
+
+      ws.onclose = () => setCompleted(true);
+      ws.onerror = () => {
+        // Backend unreachable, fall back to local
+        runLocal(missionPrompt);
+      };
+    } catch {
+      // No backend available, run locally
+      runLocal(missionPrompt);
+    }
+  }
+
+  function runLocal(missionPrompt: string) {
     runMissionLocally(
-      prompt,
+      missionPrompt,
       (event) => setEvents((prev) => [...prev, event]),
       () => setCompleted(true)
     );
-  }, [prompt]);
+  }
 
   const handleExport = useCallback(() => {
     const outputs = events

@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: forgemind-os
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: USE_MOCK_AI
+        value: "true"
+      - key: OPENAI_API_KEY
+        sync: false  # Set manually in Render dashboard for real AI

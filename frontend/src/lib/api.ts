@@ -1,4 +1,4 @@
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || "";
 
 export async function createMission(prompt: string) {
   const res = await fetch(`${API_BASE}/api/v1/missions`, {
@@ -17,6 +17,11 @@ export async function getMission(missionId: string) {
 }
 
 export function getMissionWebSocketUrl(missionId: string): string {
-  const wsBase = API_BASE.replace(/^http/, "ws");
-  return `${wsBase}/api/v1/ws/missions/${missionId}`;
+  // Use current page origin for WebSocket (works when frontend + backend are same service)
+  if (typeof window !== "undefined") {
+    const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+    const base = API_BASE || `${protocol}//${window.location.host}`;
+    return `${base.replace(/^http/, "ws")}/api/v1/ws/missions/${missionId}`;
+  }
+  return `/api/v1/ws/missions/${missionId}`;
 }

@@ -2,9 +2,10 @@
 
 import { useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { MissionTimeline } from "@/components/MissionTimeline";
 import { AgentGraph } from "@/components/AgentGraph";
+import { ApprovalModal } from "@/components/ApprovalModal";
 import { ArrowLeft, Zap } from "lucide-react";
 import Link from "next/link";
 import { MissionEvent } from "@/lib/types";
@@ -16,20 +17,19 @@ function MissionContent() {
   const prompt = searchParams.get("prompt") || "Build a mental health app for university students";
   const [events, setEvents] = useState<MissionEvent[]>([]);
   const [completed, setCompleted] = useState(false);
+  const [pendingApproval, setPendingApproval] = useState<MissionEvent | null>(null);
+  const approvalResolver = useRef<((val: { approved: boolean; feedback?: string }) => void) | null>(null);
   const started = useRef(false);
 
   useEffect(() => {
     if (started.current) return;
     started.current = true;
-
-    // Try connecting to real backend first, fall back to local simulation
     startMission(prompt);
   }, [prompt]);
 
   async function startMission(missionPrompt: string) {
     try {
       const mission = await createMission(missionPrompt);
-      // Connected to backend - use WebSocket
       const url = getMissionWebSocketUrl(mission.id);
       const ws = new WebSocket(url);
 
@@ -44,11 +44,9 @@ function MissionContent() {
 
       ws.onclose = () => setCompleted(true);
       ws.onerror = () => {
-        // Backend unreachable, fall back to local
         runLocal(missionPrompt);
       };
     } catch {
-      // No backend available, run locally
       runLocal(missionPrompt);
     }
   }
@@ -57,9 +55,31 @@ function MissionContent() {
     runMissionLocally(
       missionPrompt,
       (event) => setEvents((prev) => [...prev, event]),
-      () => setCompleted(true)
+      () => setCompleted(true),
+      (event) => {
+        return new Promise((resolve) => {
+          setPendingApproval(event);
+          approvalResolver.current = resolve;
+        });
+      }
     );
   }
+
+  const handleApprove = (feedback?: string) => {
+    if (approvalResolver.current) {
+      approvalResolver.current({ approved: true, feedback });
+      approvalResolver.current = null;
+    }
+    setPendingApproval(null);
+  };
+
+  const handleReject = (feedback: string) => {
+    if (approvalResolver.current) {
+      approvalResolver.current({ approved: false, feedback });
+      approvalResolver.current = null;
+    }
+    setPendingApproval(null);
+  };
 
   const handleExport = useCallback(() => {
     const outputs = events
@@ -108,7 +128,13 @@ function MissionContent() {
             </div>
 
             <div className="flex items-center gap-3">
-              {!completed && (
+              {pendingApproval && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+                  Awaiting Approval
+                </span>
+              )}
+              {!completed && !pendingApproval && (
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
                   <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse" />
                   Live
@@ -135,6 +161,20 @@ function MissionContent() {
         {/* Timeline with export */}
         <MissionTimeline events={events} completed={completed} onExport={handleExport} />
       </div>
+
+      {/* Approval Modal */}
+      <AnimatePresence>
+        {pendingApproval && (
+          <ApprovalModal
+            agentName={pendingApproval.agent_name}
+            agentIcon={pendingApproval.agent_icon}
+            taskName={pendingApproval.task_name}
+            approvalPrompt={pendingApproval.approval_prompt || "Approve to continue?"}
+            onApprove={handleApprove}
+            onReject={handleReject}
+          />
+        )}
+      </AnimatePresence>
     </main>
   );
 }

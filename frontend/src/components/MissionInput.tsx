@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Sparkles, Zap, Rocket } from "lucide-react";
+import { Sparkles, Zap, Rocket, Mic, MicOff } from "lucide-react";
 
 interface MissionInputProps {
   onSubmit: (prompt: string) => void;
@@ -12,11 +12,61 @@ interface MissionInputProps {
 export function MissionInput({ onSubmit, loading }: MissionInputProps) {
   const [prompt, setPrompt] = useState("");
   const [focused, setFocused] = useState(false);
+  const [isListening, setIsListening] = useState(false);
+  const [speechSupported, setSpeechSupported] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const recognitionRef = useRef<any>(null);
+
+  useEffect(() => {
+    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (SpeechRecognition) {
+      setSpeechSupported(true);
+      const recognition = new SpeechRecognition();
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.lang = "en-US";
+
+      recognition.onresult = (event: any) => {
+        let finalTranscript = "";
+        let interimTranscript = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalTranscript += transcript;
+          } else {
+            interimTranscript += transcript;
+          }
+        }
+        if (finalTranscript) {
+          setPrompt((prev) => prev + finalTranscript);
+        }
+      };
+
+      recognition.onerror = () => setIsListening(false);
+      recognition.onend = () => setIsListening(false);
+      recognitionRef.current = recognition;
+    }
+  }, []);
+
+  const toggleListening = () => {
+    if (!recognitionRef.current) return;
+    if (isListening) {
+      recognitionRef.current.stop();
+      setIsListening(false);
+    } else {
+      recognitionRef.current.start();
+      setIsListening(true);
+      textareaRef.current?.focus();
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (prompt.trim() && !loading) {
+      if (isListening) {
+        recognitionRef.current?.stop();
+        setIsListening(false);
+      }
       onSubmit(prompt.trim());
     }
   };
@@ -32,7 +82,9 @@ export function MissionInput({ onSubmit, loading }: MissionInputProps) {
       <form onSubmit={handleSubmit} className="relative">
         <motion.div
           animate={{
-            boxShadow: focused
+            boxShadow: isListening
+              ? "0 0 0 1px rgba(239, 68, 68, 0.5), 0 0 40px rgba(239, 68, 68, 0.15)"
+              : focused
               ? "0 0 0 1px rgba(99, 102, 241, 0.4), 0 0 40px rgba(99, 102, 241, 0.1)"
               : "0 0 0 1px rgba(63, 63, 70, 0.5)",
           }}
@@ -41,12 +93,16 @@ export function MissionInput({ onSubmit, loading }: MissionInputProps) {
         >
           {/* Animated gradient border on focus */}
           <AnimatePresence>
-            {focused && (
+            {(focused || isListening) && (
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="absolute -inset-[1px] bg-gradient-to-r from-indigo-500 via-purple-500 to-indigo-500 rounded-2xl"
+                className={`absolute -inset-[1px] rounded-2xl ${
+                  isListening
+                    ? "bg-gradient-to-r from-red-500 via-orange-500 to-red-500"
+                    : "bg-gradient-to-r from-indigo-500 via-purple-500 to-indigo-500"
+                }`}
                 style={{ backgroundSize: "200% 100%", animation: "shimmer 3s linear infinite" }}
               />
             )}
@@ -59,7 +115,7 @@ export function MissionInput({ onSubmit, loading }: MissionInputProps) {
               onChange={(e) => setPrompt(e.target.value)}
               onFocus={() => setFocused(true)}
               onBlur={() => setFocused(false)}
-              placeholder="Describe the product you want to build..."
+              placeholder={isListening ? "Listening... speak your mission" : "Describe the product you want to build..."}
               className="w-full bg-transparent text-zinc-100 placeholder-zinc-600 resize-none p-6 pb-2 text-lg focus:outline-none min-h-[130px] leading-relaxed"
               disabled={loading}
               onKeyDown={(e) => {
@@ -69,8 +125,30 @@ export function MissionInput({ onSubmit, loading }: MissionInputProps) {
 
             <div className="flex items-center justify-between px-6 pb-4">
               <div className="flex items-center gap-3">
+                {speechSupported && (
+                  <motion.button
+                    type="button"
+                    whileHover={{ scale: 1.1 }}
+                    whileTap={{ scale: 0.9 }}
+                    onClick={toggleListening}
+                    className={`relative flex items-center justify-center w-9 h-9 rounded-xl transition-all duration-300 ${
+                      isListening
+                        ? "bg-red-500/20 border border-red-500/50 text-red-400"
+                        : "bg-zinc-800 border border-zinc-700 text-zinc-400 hover:text-zinc-200 hover:border-zinc-500"
+                    }`}
+                  >
+                    {isListening && (
+                      <motion.div
+                        animate={{ scale: [1, 1.4, 1], opacity: [0.5, 0, 0.5] }}
+                        transition={{ duration: 1.5, repeat: Infinity }}
+                        className="absolute inset-0 rounded-xl bg-red-500/20"
+                      />
+                    )}
+                    {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+                  </motion.button>
+                )}
                 <span className="text-[11px] text-zinc-600 font-mono">
-                  {prompt.length > 0 ? `${prompt.length} chars` : "\u2318+Enter to launch"}
+                  {isListening ? "Voice active" : prompt.length > 0 ? `${prompt.length} chars` : "\u2318+Enter to launch"}
                 </span>
               </div>
               <motion.button

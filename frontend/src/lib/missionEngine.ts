@@ -600,10 +600,19 @@ Response: \`201 Created\`
   },
 ];
 
+// Agents after which we pause for user approval
+const APPROVAL_GATES: Record<string, string> = {
+  "Product Manager": "The product strategy and requirements are ready. Review the direction before we proceed to design and engineering.",
+  "System Architect": "Architecture and technical decisions are locked in. Approve before implementation begins.",
+};
+
+export type ApprovalCallback = (event: MissionEvent) => Promise<{ approved: boolean; feedback?: string }>;
+
 export async function runMissionLocally(
   prompt: string,
   onEvent: MissionStreamCallback,
-  onComplete: MissionCompleteCallback
+  onComplete: MissionCompleteCallback,
+  onApproval?: ApprovalCallback
 ): Promise<void> {
   const missionId = `mission_${Math.random().toString(36).slice(2, 14)}`;
 
@@ -654,6 +663,25 @@ export async function runMissionLocally(
       chunk: null,
       timestamp: new Date().toISOString(),
     });
+
+    // Check if this agent triggers an approval gate
+    if (onApproval && APPROVAL_GATES[agent.name]) {
+      const approvalEvent: MissionEvent = {
+        mission_id: missionId,
+        agent_name: agent.name,
+        agent_icon: agent.icon,
+        task_name: agent.task_name,
+        status: "awaiting_approval",
+        content: null,
+        chunk: null,
+        timestamp: new Date().toISOString(),
+        approval_prompt: APPROVAL_GATES[agent.name],
+      };
+      onEvent(approvalEvent);
+
+      // Wait for user decision
+      await onApproval(approvalEvent);
+    }
 
     // Brief pause between agents
     await sleep(300);

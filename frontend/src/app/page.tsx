@@ -6,7 +6,6 @@ import { motion } from "framer-motion";
 import { MissionInput } from "@/components/MissionInput";
 import { ParticleGrid } from "@/components/ParticleGrid";
 import { TypewriterText } from "@/components/TypewriterText";
-import { createMission } from "@/lib/api";
 import { AGENTS } from "@/lib/types";
 
 export default function Home() {
@@ -15,12 +14,9 @@ export default function Home() {
 
   const handleLaunch = async (prompt: string) => {
     setLoading(true);
-    try {
-      const mission = await createMission(prompt);
-      router.push(`/mission?id=${mission.id}`);
-    } catch {
-      setLoading(false);
-    }
+    // Encode prompt in URL for client-side execution (no backend needed)
+    const encoded = encodeURIComponent(prompt);
+    router.push(`/mission?prompt=${encoded}`);
   };
 
   return (

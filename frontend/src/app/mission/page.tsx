@@ -1,49 +1,52 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { Suspense, useCallback } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { useMissionStream } from "@/lib/useMissionStream";
 import { MissionTimeline } from "@/components/MissionTimeline";
 import { AgentGraph } from "@/components/AgentGraph";
 import { ArrowLeft, Zap } from "lucide-react";
 import Link from "next/link";
+import { MissionEvent } from "@/lib/types";
+import { runMissionLocally } from "@/lib/missionEngine";
 
 function MissionContent() {
   const searchParams = useSearchParams();
-  const missionId = searchParams.get("id");
-  const { events, completed } = useMissionStream(missionId);
+  const prompt = searchParams.get("prompt") || "Build a mental health app for university students";
+  const [events, setEvents] = useState<MissionEvent[]>([]);
+  const [completed, setCompleted] = useState(false);
+  const started = useRef(false);
+
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+
+    runMissionLocally(
+      prompt,
+      (event) => setEvents((prev) => [...prev, event]),
+      () => setCompleted(true)
+    );
+  }, [prompt]);
 
   const handleExport = useCallback(() => {
-    // Gather all completed agent outputs
     const outputs = events
       .filter((e) => e.status === "completed" && e.content)
-      .map((e) => `# ${e.agent_name} — ${e.task_name}\n\n${e.content}`)
+      .map((e) => `# ${e.agent_name} \u2014 ${e.task_name}\n\n${e.content}`)
       .join("\n\n---\n\n");
 
-    const fullDocument = `# ForgeMind OS — Mission Output\n\nMission ID: ${missionId}\nGenerated: ${new Date().toISOString()}\n\n---\n\n${outputs}`;
+    const fullDocument = `# ForgeMind OS \u2014 Mission Output\n\nPrompt: ${prompt}\nGenerated: ${new Date().toISOString()}\n\n---\n\n${outputs}`;
 
-    // Create and download as markdown
     const blob = new Blob([fullDocument], { type: "text/markdown" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `forgemind-${missionId}.md`;
+    a.download = `forgemind-mission.md`;
     a.click();
     URL.revokeObjectURL(url);
-  }, [events, missionId]);
-
-  if (!missionId) {
-    return (
-      <div className="flex-1 flex items-center justify-center text-zinc-500">
-        No mission ID provided
-      </div>
-    );
-  }
+  }, [events, prompt]);
 
   return (
     <main className="flex-1 flex flex-col bg-zinc-950 px-6 py-8 relative overflow-hidden">
-      {/* Subtle background */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-indigo-900/5 via-transparent to-transparent pointer-events-none" />
 
       <div className="relative z-10 max-w-5xl mx-auto w-full">
@@ -51,7 +54,7 @@ function MissionContent() {
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mb-8"
+          className="mb-6"
         >
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
@@ -83,8 +86,13 @@ function MissionContent() {
                   Complete
                 </span>
               )}
-              <span className="text-[11px] text-zinc-600 font-mono">{missionId}</span>
             </div>
+          </div>
+
+          {/* Mission prompt display */}
+          <div className="mt-4 px-4 py-3 bg-zinc-900/50 border border-zinc-800/50 rounded-xl">
+            <p className="text-[11px] text-zinc-500 uppercase tracking-wider mb-1 font-medium">Mission</p>
+            <p className="text-sm text-zinc-200">{decodeURIComponent(prompt)}</p>
           </div>
         </motion.div>
 
@@ -108,7 +116,7 @@ export default function MissionPage() {
             transition={{ duration: 1.5, repeat: Infinity, ease: "linear" }}
             className="w-8 h-8 rounded-full border-2 border-zinc-800 border-t-indigo-500"
           />
-          <span className="text-sm text-zinc-500">Loading mission...</span>
+          <span className="text-sm text-zinc-500">Activating agents...</span>
         </div>
       }
     >

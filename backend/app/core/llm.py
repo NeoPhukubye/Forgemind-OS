@@ -101,8 +101,7 @@ class AzureOpenAIProvider(LLMProvider):
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_prompt},
             ],
-            temperature=0.7,
-            max_tokens=4096,
+            max_completion_tokens=4096,
         )
         return response.choices[0].message.content or ""
 
@@ -115,14 +114,13 @@ class AzureOpenAIProvider(LLMProvider):
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_prompt},
             ],
-            temperature=0.7,
-            max_tokens=4096,
+            max_completion_tokens=4096,
             stream=True,
         )
         full_content = ""
         async for chunk in stream:
-            delta = chunk.choices[0].delta.content
-            if delta:
+            if chunk.choices and chunk.choices[0].delta.content:
+                delta = chunk.choices[0].delta.content
                 full_content += delta
                 await on_chunk(delta)
         return full_content

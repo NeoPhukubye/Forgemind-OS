@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { MissionTimeline } from "@/components/MissionTimeline";
 import { AgentGraph } from "@/components/AgentGraph";
 import { ApprovalModal } from "@/components/ApprovalModal";
+import { CommandBar } from "@/components/CommandBar";
 import { ArrowLeft, Zap } from "lucide-react";
 import Link from "next/link";
 import { MissionEvent } from "@/lib/types";
@@ -175,6 +176,11 @@ function MissionContent() {
           />
         )}
       </AnimatePresence>
+
+      {/* Natural Language Editing */}
+      {completed && (
+        <CommandBar events={events} onRewrite={(updated) => setEvents(updated)} />
+      )}
     </main>
   );
 }

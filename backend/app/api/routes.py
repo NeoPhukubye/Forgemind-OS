@@ -35,7 +35,6 @@ async def create_mission_endpoint(req: CreateMissionRequest):
         raise HTTPException(status_code=400, detail="Prompt cannot be empty")
 
     mission = create_mission(req.prompt)
-    # Start mission execution in the background
     asyncio.create_task(run_mission(mission.id))
 
     return MissionResponse(
@@ -69,8 +68,17 @@ async def mission_websocket(websocket: WebSocket, mission_id: str):
             if event is None:
                 break
             await websocket.send_text(event.model_dump_json())
+
+        # Send completion signal
+        await websocket.send_text(
+            json.dumps({"type": "mission_complete", "mission_id": mission_id})
+        )
     except WebSocketDisconnect:
         pass
+    except Exception:
+        pass
     finally:
-        await websocket.send_text(json.dumps({"type": "mission_complete", "mission_id": mission_id}))
-        await websocket.close()
+        try:
+            await websocket.close()
+        except Exception:
+            pass

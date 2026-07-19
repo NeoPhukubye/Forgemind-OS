@@ -6,6 +6,12 @@ services:
     dockerfilePath: ./Dockerfile
     envVars:
       - key: USE_MOCK_AI
-        value: "true"
-      - key: OPENAI_API_KEY
-        sync: false  # Set manually in Render dashboard for real AI
+        value: "false"
+      - key: AZURE_OPENAI_API_KEY
+        sync: false
+      - key: AZURE_OPENAI_ENDPOINT
+        sync: false
+      - key: AZURE_OPENAI_DEPLOYMENT
+        sync: false
+      - key: AZURE_OPENAI_API_VERSION
+        value: "2024-06-01"

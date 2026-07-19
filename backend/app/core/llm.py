@@ -69,6 +69,65 @@ class OpenAIProvider(LLMProvider):
         return full_content
 
 
+class AzureOpenAIProvider(LLMProvider):
+    """Azure OpenAI provider — same interface, Azure-hosted models."""
+
+    def __init__(self):
+        from openai import AsyncAzureOpenAI
+
+        settings = get_settings()
+        if not settings.azure_openai_api_key or not settings.azure_openai_endpoint:
+            raise ValueError(
+                "AZURE_OPENAI_API_KEY and AZURE_OPENAI_ENDPOINT are required"
+            )
+        self.client = AsyncAzureOpenAI(
+            api_key=settings.azure_openai_api_key,
+            azure_endpoint=settings.azure_openai_endpoint,
+            api_version=settings.azure_openai_api_version,
+        )
+        self.model = settings.azure_openai_deployment or settings.openai_model
+
+    async def generate(
+        self, system_prompt: str, user_prompt: str, on_chunk: StreamCallback = None
+    ) -> str:
+        if on_chunk:
+            return await self._generate_streaming(system_prompt, user_prompt, on_chunk)
+        return await self._generate_batch(system_prompt, user_prompt)
+
+    async def _generate_batch(self, system_prompt: str, user_prompt: str) -> str:
+        response = await self.client.chat.completions.create(
+            model=self.model,
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+            temperature=0.7,
+            max_tokens=4096,
+        )
+        return response.choices[0].message.content or ""
+
+    async def _generate_streaming(
+        self, system_prompt: str, user_prompt: str, on_chunk: Callable[[str], Awaitable[None]]
+    ) -> str:
+        stream = await self.client.chat.completions.create(
+            model=self.model,
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+            temperature=0.7,
+            max_tokens=4096,
+            stream=True,
+        )
+        full_content = ""
+        async for chunk in stream:
+            delta = chunk.choices[0].delta.content
+            if delta:
+                full_content += delta
+                await on_chunk(delta)
+        return full_content
+
+
 class MockLLMProvider(LLMProvider):
     """High-quality mock that simulates realistic streaming for demos."""
 
@@ -861,4 +920,6 @@ def get_llm_provider() -> LLMProvider:
     settings = get_settings()
     if settings.use_mock_ai:
         return MockLLMProvider()
+    if settings.use_azure:
+        return AzureOpenAIProvider()
     return OpenAIProvider()

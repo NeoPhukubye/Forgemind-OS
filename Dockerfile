@@ -27,5 +27,5 @@ COPY --from=frontend-build /app/frontend/out ./frontend/out
 EXPOSE 10000
 
 # Run with uvicorn
-CMD ["python", "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "10000", "--workers", "1"]
+CMD ["python3", "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "10000", "--workers", "1"]
 WORKDIR /app/backend

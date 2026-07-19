@@ -3,10 +3,17 @@ export interface MissionEvent {
   agent_name: string;
   agent_icon: string;
   task_name: string;
-  status: "pending" | "in_progress" | "completed" | "failed";
+  status: "pending" | "in_progress" | "completed" | "failed" | "awaiting_approval";
   content: string | null;
   chunk: string | null;
   timestamp: string;
+  approval_prompt?: string;
+}
+
+export interface ApprovalResponse {
+  mission_id: string;
+  approved: boolean;
+  feedback?: string;
 }
 
 export interface Mission {

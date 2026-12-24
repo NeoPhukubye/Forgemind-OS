@@ -45,7 +45,7 @@ export function ApprovalModal({
             </div>
             <div>
               <h3 className="text-sm font-semibold text-zinc-100">{agentName}</h3>
-              <p className="text-xs text-zinc-500">{taskName}</p>
+              <p className="text-xs text-zinc-400">{taskName}</p>
             </div>
           </div>
           <div className="flex items-center gap-2 px-3 py-2 bg-amber-500/5 border border-amber-500/20 rounded-lg">

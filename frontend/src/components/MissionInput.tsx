@@ -131,6 +131,7 @@ export function MissionInput({ onSubmit, loading }: MissionInputProps) {
                     whileHover={{ scale: 1.1 }}
                     whileTap={{ scale: 0.9 }}
                     onClick={toggleListening}
+                    aria-label={isListening ? "Stop voice input" : "Start voice input"}
                     className={`relative flex items-center justify-center w-9 h-9 rounded-xl transition-all duration-300 ${
                       isListening
                         ? "bg-red-500/20 border border-red-500/50 text-red-400"
@@ -147,7 +148,7 @@ export function MissionInput({ onSubmit, loading }: MissionInputProps) {
                     {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
                   </motion.button>
                 )}
-                <span className="text-[11px] text-zinc-600 font-mono">
+                <span className="text-[11px] text-zinc-400 font-mono">
                   {isListening ? "Voice active" : prompt.length > 0 ? `${prompt.length} chars` : "\u2318+Enter to launch"}
                 </span>
               </div>

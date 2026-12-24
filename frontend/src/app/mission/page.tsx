@@ -114,7 +114,7 @@ function MissionContent() {
             <div className="flex items-center gap-4">
               <Link
                 href="/"
-                className="flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-300 transition-colors"
+                className="flex items-center gap-1.5 text-xs text-zinc-400 hover:text-zinc-300 transition-colors"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 New Mission
@@ -151,7 +151,7 @@ function MissionContent() {
 
           {/* Mission prompt display */}
           <div className="mt-4 px-4 py-3 bg-zinc-900/50 border border-zinc-800/50 rounded-xl">
-            <p className="text-[11px] text-zinc-500 uppercase tracking-wider mb-1 font-medium">Mission</p>
+            <p className="text-[11px] text-zinc-400 uppercase tracking-wider mb-1 font-medium">Mission</p>
             <p className="text-sm text-zinc-200">{decodeURIComponent(prompt)}</p>
           </div>
         </motion.div>
@@ -195,7 +195,7 @@ export default function MissionPage() {
             transition={{ duration: 1.5, repeat: Infinity, ease: "linear" }}
             className="w-8 h-8 rounded-full border-2 border-zinc-800 border-t-indigo-500"
           />
-          <span className="text-sm text-zinc-500">Activating agents...</span>
+          <span className="text-sm text-zinc-400">Activating agents...</span>
         </div>
       }
     >

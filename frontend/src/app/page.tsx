@@ -85,7 +85,7 @@ export default function Home() {
               "Design a fitness tracker with AI coaching",
               "Launch a marketplace for freelance designers",
             ]}
-            className="text-sm text-zinc-500 font-mono"
+            className="text-sm text-zinc-400 font-mono"
           />
         </motion.div>
 
@@ -106,7 +106,7 @@ export default function Home() {
           transition={{ duration: 0.8, delay: 1.0 }}
           className="mt-16 w-full max-w-3xl"
         >
-          <p className="text-[11px] uppercase tracking-wider text-zinc-600 mb-4 font-medium">
+          <p className="text-[11px] uppercase tracking-wider text-zinc-400 mb-4 font-medium">
             Capabilities
           </p>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
@@ -120,7 +120,7 @@ export default function Home() {
               >
                 <div className="text-indigo-400">{feature.icon}</div>
                 <span className="text-xs font-medium text-zinc-300">{feature.title}</span>
-                <span className="text-[10px] text-zinc-500 leading-tight text-center">{feature.desc}</span>
+                <span className="text-[10px] text-zinc-400 leading-tight text-center">{feature.desc}</span>
               </motion.div>
             ))}
           </div>
@@ -133,7 +133,7 @@ export default function Home() {
           transition={{ duration: 0.8, delay: 1.4 }}
           className="mt-12 flex flex-col items-center"
         >
-          <p className="text-[11px] uppercase tracking-wider text-zinc-600 mb-4 font-medium">
+          <p className="text-[11px] uppercase tracking-wider text-zinc-400 mb-4 font-medium">
             10 Specialized Agents Ready
           </p>
           <div className="flex items-center gap-1">

@@ -125,12 +125,12 @@ export function AgentCard({
             <span className="text-xl">{icon}</span>
             <div>
               <h3 className="text-sm font-medium text-zinc-200">{name}</h3>
-              <p className="text-xs text-zinc-500">{taskName}</p>
+              <p className="text-xs text-zinc-400">{taskName}</p>
             </div>
           </div>
           <div className="flex items-center gap-3">
             {elapsed && (
-              <span className="flex items-center gap-1 text-[11px] text-zinc-500 font-mono">
+              <span className="flex items-center gap-1 text-[11px] text-zinc-400 font-mono">
                 <Clock className="w-3 h-3" />
                 {elapsed}
               </span>
@@ -146,7 +146,7 @@ export function AgentCard({
             )}
             {hasContent && (
               <motion.div animate={{ rotate: expanded ? 180 : 0 }} transition={{ duration: 0.2 }}>
-                <ChevronDown className="w-4 h-4 text-zinc-500" />
+                <ChevronDown className="w-4 h-4 text-zinc-400" />
               </motion.div>
             )}
           </div>

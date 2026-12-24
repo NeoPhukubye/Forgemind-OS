@@ -24,7 +24,7 @@ export function AgentGraph({ events }: AgentGraphProps) {
     <div className="w-full max-w-4xl mx-auto mb-8">
       <div className="flex items-center gap-2 mb-4">
         <div className="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-pulse" />
-        <h3 className="text-xs font-medium text-zinc-500 uppercase tracking-wider">
+        <h3 className="text-xs font-medium text-zinc-400 uppercase tracking-wider">
           Agent Network
         </h3>
       </div>
@@ -131,7 +131,7 @@ export function AgentGraph({ events }: AgentGraphProps) {
                   {/* Label */}
                   <span
                     className={`mt-1.5 text-[9px] font-medium text-center leading-tight max-w-[70px] transition-colors duration-300 ${
-                      isActive ? "text-indigo-300" : isCompleted ? "text-emerald-400/70" : "text-zinc-600"
+                      isActive ? "text-indigo-300" : isCompleted ? "text-emerald-400/70" : "text-zinc-400"
                     }`}
                   >
                     {agent.task_name}

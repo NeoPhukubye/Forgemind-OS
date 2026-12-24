@@ -88,7 +88,7 @@ export function CommandBar({ events, onRewrite }: CommandBarProps) {
                     <button
                       key={suggestion}
                       onClick={() => setCommand(suggestion)}
-                      className="text-[10px] px-2 py-1 rounded bg-zinc-800 border border-zinc-700/50 text-zinc-500 hover:text-zinc-300 hover:border-zinc-600 transition-colors"
+                      className="text-[10px] px-2 py-1 rounded bg-zinc-800 border border-zinc-700/50 text-zinc-400 hover:text-zinc-300 hover:border-zinc-600 transition-colors"
                     >
                       {suggestion}
                     </button>

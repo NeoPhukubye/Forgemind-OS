@@ -22,8 +22,9 @@ def create_app() -> FastAPI:
 
     app.add_middleware(
         CORSMiddleware,
+        # Any site may call this public API, but never with cookies or logins.
         allow_origins=["*"],
-        allow_credentials=True,
+        allow_credentials=False,
         allow_methods=["*"],
         allow_headers=["*"],
     )

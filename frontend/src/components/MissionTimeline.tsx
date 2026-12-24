@@ -64,7 +64,7 @@ export function MissionTimeline({ events, completed, onExport }: MissionTimeline
               <span className="text-sm font-medium text-emerald-400">Mission Complete</span>
             </div>
           )}
-          <span className="text-xs font-mono text-zinc-600">
+          <span className="text-xs font-mono text-zinc-400">
             {completedCount}/{AGENTS.length}
           </span>
         </div>
